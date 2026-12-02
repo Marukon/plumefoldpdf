@@ -1,5 +1,5 @@
 import {mu,assemble,original,save,isProtected,restrictions} from './engine.js';
-import {number,parts} from './model.js';
+import {number,parts,megabytesToBytes} from './model.js';
 import {qpdf} from './qtool.js';
 export const levels={lossless:null,high:[450,300,90],balanced:[225,150,78],compact:[144,96,60]};
 export function settings(o){if(o.level==='custom'){const t=number(o.threshold,1,2400,true);return [t,number(o.dpi,1,t,true),number(o.quality,1,100,true)];}if(!Object.hasOwn(levels,o.level))throw Error('未知压缩档位');return levels[o.level];}
@@ -76,10 +76,10 @@ export async function encode(cards,o){
 export async function exportParts(cards,o,progress=()=>{}){
  let result=[];
  if(o.mode!=='size'){let arr=parts(cards,o.mode,o.value);for(let i=0;i<arr.length;i++){progress('处理第 '+(i+1)+' / '+arr.length+' 份');result.push({...await encode(arr[i],o),pages:arr[i].length});}return result;}
- let cap=Math.floor(number(o.value,0.000001,9999)*1000000);
+ let cap=megabytesToBytes(number(o.value,0.000001,9999));
  for(let start=0;start<cards.length;){let end=start+1,best=null,lo=end,hi=cards.length;
  while(lo<=hi){end=best?Math.floor((lo+hi)/2):lo;progress('实测第 '+(start+1)+'–'+end+' 页');let a=await encode(cards.slice(start,end),o);
- if(a.bytes.length<=cap){best={...a,pages:end-start};lo=end+1;}else if(!best){throw Error('第 '+(start+1)+' 页单独为 '+a.bytes.length.toLocaleString()+' B，超过 '+cap.toLocaleString()+' B 上限。');}else hi=end-1;}
+ if(a.bytes.length<=cap){best={...a,pages:end-start};lo=end+1;}else if(!best){throw Object.assign(Error('第 '+(start+1)+' 页单独为 '+a.bytes.length.toLocaleString()+' B，超过 '+cap.toLocaleString()+' B 上限。'),{code:'PART_TOO_LARGE'});}else hi=end-1;}
  result.push(best);start+=best.pages;}
  return result;
 }

@@ -9,7 +9,7 @@
 [data-scheme="dark"] :is(.panel,.job,button), [data-scheme="dark"] #result {background-color:var(--surface)}
 [data-scheme="dark"] :is(.quiet,.icon,.tile,nav button,#selectionbar button) {background-color:transparent}
 [data-scheme="dark"] :is(input:not([type=checkbox]),select){background:var(--control)}
-[data-scheme="dark"] :is(.primary,.tools button:first-child,.tile[aria-pressed=true] .tick){background:var(--green);color:var(--on-accent)}
+[data-scheme="dark"] :is(.primary,.sources-btn,.tools button:first-child,.tile[aria-pressed=true] .tick){background:var(--green);color:var(--on-accent)}
 [data-scheme="dark"] button:active {filter:brightness(1.18)}
 [data-scheme="dark"] .preset[aria-pressed=true], [data-scheme="dark"] nav button[aria-current=page] {background:var(--mint)}
 [data-scheme="dark"] nav{background:var(--nav-bg,#15211a)}

@@ -4,6 +4,11 @@ export const card=(node,label,marks=[])=>({id:uid(),node,label,marks});
 export function number(v,min,max,integer=false){
   if(String(v).trim()===''||!Number.isFinite(+v)||+v<min||+v>max||(integer&&!Number.isInteger(+v)))throw Error('请输入 '+min+' 至 '+max+(integer?' 的整数。':' 之间的数值。'));return +v;
 }
+// Shift the decimal exponent before flooring: a whole-byte MB limit must stay inclusive.
+export function megabytesToBytes(mb){
+ const [mantissa,exp=0]=String(mb).split('e');
+ return Math.floor(Number(mantissa+'e'+(Number(exp)+6)));
+}
 export function range(txt,n){
  const ids=new Set();for(const s of txt.replace(/[，、]/g,',').replace(/[–—－]/g,'-').split(',')){
  const m=s.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('页码示例：1,3–5');let a=number(m[1],1,n,true),b=number(m[2]??a,a,n,true);for(let i=a;i<=b;i++)ids.add(i-1);}

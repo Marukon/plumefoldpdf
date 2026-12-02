@@ -2,7 +2,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "me.marukon.plumefoldpdf"
     compileSdk = 36
-    defaultConfig { applicationId = "me.marukon.plumefoldpdf"; minSdk = 28; targetSdk = 36; versionCode = 1; versionName = "1.0.0" }
+    defaultConfig { applicationId = "me.marukon.plumefoldpdf"; minSdk = 28; targetSdk = 36; versionCode = 2; versionName = "1.0.1" }
     signingConfigs {
         create("release") {
             val ks = System.getenv("KEYSTORE_PATH")

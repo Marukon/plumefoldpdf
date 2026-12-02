@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0)'
+        description: 'Release tag (e.g. v1.0.1)'
         required: true
-        default: 'v1.0.0'
+        default: 'v1.0.1'
       name:
         description: 'Release title'
         required: true
-        default: 'Initial Release'
+        default: '压缩大小预估与目标档位推荐'
 
 permissions:
   contents: write

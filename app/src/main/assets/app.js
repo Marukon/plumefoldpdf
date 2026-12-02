@@ -7,11 +7,11 @@ import {setupExport} from './export-ui.js';
 const state=new History(),sel=new Set(),files=new Map(),engine=new Client();let tab='pages',intent='append',busy=true,restoreBlocked=false,revision=0;
 const cards=()=>state.cards,chosen=()=>cards().filter(c=>sel.has(c.id));
 let exportUI;
-function go(name){tab=name;for(let k of ['pages','export'])$(k).hidden=k!==name;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(name==='export')exportUI?.refresh();window.scrollTo(0,0);}
+function go(name){tab=name;for(let k of ['pages','export'])$(k).hidden=k!==name;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(name==='export')exportUI?.refresh();else exportUI?.invalidate();window.scrollTo(0,0);}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 window.folioBack=()=>{if($('loupe')?.open){return $('loupe').folioBack?($('loupe').folioBack(),true):($('loupe').close(),true)}if($('sheet').open){$('sheet').close();return true}if(tab!=='pages'){go('pages');return true}if(sel.size){sel.clear();refreshSelection();return true}return false};
 function commit(next){state.set(next);changed()}
-function changed(){revision++;const exists=new Set(cards().map(c=>c.id));for(let k of sel)if(!exists.has(k))sel.delete(k);exportUI?.invalidate();render();remember();}
+function changed(){revision++;const exists=new Set(cards().map(c=>c.id));for(let k of sel)if(!exists.has(k))sel.delete(k);exportUI?.invalidate();render();if(tab==='export')exportUI?.refresh();remember();}
 let persist=Promise.resolve();
 function remember(){const snap={cards:cards(),ids:[...new Set(cards().flatMap(c=>sourceIds(c.node)))]};persist=persist.then(()=>draftIO('put','workspace',snap)).catch(()=>notice('草稿未能保存；退出前请先导出。'));}
 function refreshSelection(){if($('scope').value==='selected')exportUI?.invalidate();const count=sel.size;$('selection').textContent=count?'已选 '+count+' 页':'';$('selectionbar').hidden=!count;
@@ -232,5 +232,5 @@ function applyCols(){$('grid').dataset.cols=cols;$('cols').textContent=cols+'列
 listen('cols',()=>{cols=cols==='2'?'3':'2';localStorage.setItem('folio-cols',cols);applyCols();});
 applyCols();
 go('pages');render();
-async function restore(){busy=true;try{let snap=await draftIO('get','workspace');if(!snap?.cards?.length)return;for(const sid of snap.ids){let f=await draftIO('get','file:'+sid);if(!f)throw Error('草稿来源缺失');files.set(sid,await openFile(sid,f.file,f.name));}state.cards=snap.cards;restoreBlocked=false;render();notice('已恢复 '+cards().length+' 页草稿');}catch(e){restoreBlocked=false;throw e}finally{busy=false}}
+async function restore(){busy=true;try{let snap=await draftIO('get','workspace');if(!snap?.cards?.length)return;for(const sid of snap.ids){let f=await draftIO('get','file:'+sid);if(!f)throw Error('草稿来源缺失');files.set(sid,await openFile(sid,f.file,f.name));}state.cards=snap.cards;restoreBlocked=false;render();if(tab==='export')exportUI.refresh();notice('已恢复 '+cards().length+' 页草稿');}catch(e){restoreBlocked=false;throw e}finally{busy=false}}
 restore().then(drainShared).catch(e=>{notice('草稿未能打开：'+e.message);return drainShared();});

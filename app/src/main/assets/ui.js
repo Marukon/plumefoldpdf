@@ -14,7 +14,7 @@ export function form(title,fields,help='',action='应用'){
 export const formatSize=n=>n>=1e6?(n/1e6).toFixed(2)+' MB':n>=1000?(n/1000).toFixed(1)+' kB':n+' B';
 export class Client{
  constructor(){this.w=new Worker('./worker.js',{type:'module'});this.jobs=new Map();this.seq=0;this.outbox=[];
- this.w.onmessage=({data:d})=>{if(d.ready){this.ready=true;this.outbox.splice(0).forEach(m=>this.w.postMessage(m));return;}let j=this.jobs.get(d.id);if(!j)return;if(d.status){j.progress?.(d.status);return}this.jobs.delete(d.id);d.error?j.no(Error(d.error)):j.ok(d.r)};
+ this.w.onmessage=({data:d})=>{if(d.ready){this.ready=true;this.outbox.splice(0).forEach(m=>this.w.postMessage(m));return;}let j=this.jobs.get(d.id);if(!j)return;if(d.status){j.progress?.(d.status);return}this.jobs.delete(d.id);d.error?j.no(Object.assign(Error(d.error),{code:d.code})):j.ok(d.r)};
  this.w.onerror=e=>this.stop(e.message||'PDF 引擎未能启动，请更新 Android System WebView。');}
  call(op,p={},progress){if(this.closed)return Promise.reject(Error(this.closed));return new Promise((ok,no)=>{let id=++this.seq;this.jobs.set(id,{ok,no,progress});const m={id,op,...p};if(this.ready)this.w.postMessage(m);else this.outbox.push(m)})}
  stop(reason='已取消'){this.closed=reason;this.w.terminate();this.jobs.forEach(j=>j.no(Error(reason)));this.jobs.clear()}

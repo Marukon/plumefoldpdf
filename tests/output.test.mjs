@@ -1,6 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {encode,exportParts,settings} from '../app/src/main/assets/output.js';
 import {mu,sources,loadSource,save} from '../app/src/main/assets/engine.js';import {input,textOf,fixture} from './fixtures.mjs';
+import {megabytesToBytes} from '../app/src/main/assets/model.js';
+test('目标 MB 边界精确到字节',()=>{
+ assert.equal(megabytesToBytes(0.000249),249);
+ assert.equal(megabytesToBytes(0.0002499),249);
+ assert.equal(megabytesToBytes(0.000001),1);
+});
 const opts={mode:'single',level:'lossless'};
 function widths(doc){let a=[];for(let i=1;i<doc.countObjects();i++){let ref=doc.newIndirect(i);if(ref.get('Subtype').asName()==='Image')a.push(ref.get('Width').asNumber());}return a;}
 test('原页矢量文字、同图多处使用与四档实测像素',async()=>{let a=input('photos',2,true),series=[];for(let [name,expected] of [['lossless',1000],['high',417],['balanced',208],['compact',133]]){let r=await encode(a,{...opts,level:name});let d=new mu.PDFDocument(r.bytes);try{assert.ok(widths(d).includes(expected),name+': '+widths(d)+'; '+r.notes);assert.equal(textOf(d,1),'SAMPLE 2');assert.ok(r.bytes.length<=r.baseline);series.push(r.bytes.length);}finally{d.destroy()}}console.log('四档字节数：',series.join(' / '));assert.ok(series[0]>series[1]&&series[1]>series[2]&&series[2]>series[3]);});
